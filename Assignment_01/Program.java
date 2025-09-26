@@ -59,34 +59,4 @@ public class Program
             System.out.println(ex.getMessage());
         }
     }
-
-    private static String getDateTimeStamp() {
-        return "2025.01.01.0.0.0.AM"; // Placeholder for actual timestamp generation
-    }
-
-    private static void writeEncryptedMessageToFile(String priority, String encryptedMessage, String filename) {
-        String timestamp = getDateTimeStamp();
-        String record = String.format("%s|%s|%s\n", timestamp, priority, encryptedMessage);
-        Utilities.appendToFile(filename, record);
-    }
-
-    private static StringBuilder readEncryptedMessagesFromFile(String filename, PrivateKey privateKey) {
-        StringBuilder records = new StringBuilder();
-        try (Scanner fileScanner = new Scanner(new java.io.File(filename))) {
-            while (fileScanner.hasNextLine()) {
-                String line = fileScanner.nextLine();
-                String[] parts = line.split("\\|");
-                if (parts.length == 3) {
-                    String timestamp = parts[0];
-                    String priority = parts[1];
-                    String encryptedMessage = parts[2];
-                    String decryptedMessage = RsaEncryptor.decryptMessageAsString(encryptedMessage, privateKey);
-                    records.append(String.format("Timestamp: %s, Priority: %s, Message: %s\n", timestamp, priority, decryptedMessage));
-                }
-            }
-        } catch (Exception e) {
-            System.out.println("Error reading from file: " + e.getMessage());
-        }
-        return records;
-    }
 }
