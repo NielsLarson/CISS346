@@ -28,6 +28,13 @@ public class Program
 
             while(response.equals(EXIT_COMMAND) == false)
             {
+        
+                if (!response.equals("0") && !response.equals("1") && !response.equals("2") && !response.equals("10")) {
+                System.out.println("Please enter 0, 1, 2, or 10");
+                System.out.print("Enter message priority (0-Low, 1-Medium, 2-High, 10-Exit): ");
+                response = keyboard.nextLine();
+                continue;
+                } else {
                 String priority = response;
 
                 System.out.print("Enter message: ");
@@ -42,6 +49,7 @@ public class Program
                 System.out.println();
                 System.out.print("Enter message priority (0-Low, 1-Medium, 2-High, 10-Exit): ");
                 response = keyboard.nextLine();
+                }
             }
 
             keyboard.close();
