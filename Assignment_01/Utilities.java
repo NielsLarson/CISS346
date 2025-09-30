@@ -1,3 +1,9 @@
+/*
+ * Names: Ella Moshay, Niels Larson
+ * Date: 9/29/2025
+ * Description: Assignment 01 Part A - RSA Encryption – Write and Read Encrypted Messages Message Producer
+ */
+
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.FileWriter;
