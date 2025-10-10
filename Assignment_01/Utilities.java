@@ -7,9 +7,14 @@
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.FileWriter;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.security.PrivateKey;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 
 public class Utilities 
 {
@@ -57,5 +62,42 @@ public class Utilities
         // Close the reader
         bufferedReader.close();
         return stringBuilder;
+    }
+
+    static String consumeEncryptedMessageFromFile(String messagePriority, String filename, PrivateKey privateKey) throws Exception
+    {
+        List<String> lines = new ArrayList<>();
+        String consumedMessage = null;
+        boolean messageFound = false;
+        
+        // Read all lines from the file
+        try (BufferedReader bufferedReader = new BufferedReader(new FileReader(filename))) {
+            String line;
+            while ((line = bufferedReader.readLine()) != null) {
+                // Split the line into timestamp, priority, and encrypted message
+                String[] parts = line.split(",");
+                
+                // Check that there are exactly 3 parts and if priority matches
+                if (parts.length == 3 && parts[1].equals(messagePriority) && !messageFound) {
+                    // Found the first matching record - decrypt the message
+                    String encryptedMessage = parts[2];
+                    consumedMessage = RsaEncryptor.decryptMessageAsString(encryptedMessage, privateKey);
+                    messageFound = true;
+                    // Don't add this line to the list (effectively deleting it)
+                } else {
+                    // Keep this line in the file
+                    lines.add(line);
+                }
+            }
+        }
+        
+        // Write the remaining lines back to the file
+        try (FileWriter fileWriter = new FileWriter(filename)) {
+            for (String line : lines) {
+                fileWriter.write(line + "\n");
+            }
+        }
+        
+        return consumedMessage;
     }
 }

@@ -57,6 +57,14 @@ public class Program
             //Read records from file 
             StringBuilder records = Utilities.readEncryptedMessagesFromFile(textFilename, privateKey);
 
+            // Consume the first high-priority message
+            String consumedMessage = Utilities.consumeEncryptedMessageFromFile("2", textFilename, privateKey);
+            if (consumedMessage != null) {
+                System.out.println("Consumed high-priority message: " + consumedMessage);
+            } else {
+                System.out.println("No high-priority message found.");
+            }
+
             //Output records
             System.out.println();
             System.out.println("Decrypted messages read from " + textFilename + "...\n");
