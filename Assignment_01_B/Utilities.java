@@ -1,3 +1,8 @@
+/*
+ * Name: Ella Moshay and Niels Larson
+ * Date: 10/12/2025
+ * Description: Assignment 01 Part B
+ */
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileOutputStream;
