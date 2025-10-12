@@ -61,7 +61,7 @@ public class Utilities
     static String consumeEncryptedMessageFromFile(String messagePriority, String filename, PrivateKey privateKey) throws Exception
     {
         List<String> lines = new ArrayList<>();
-        String consumedMessage = null;
+        StringBuilder consumedRecord = new StringBuilder();
         boolean messageFound = false;
         
         // Read all lines from the file
@@ -73,9 +73,17 @@ public class Utilities
                 
                 // Check that there are exactly 3 parts and if priority matches
                 if (parts.length == 3 && parts[1].equals(messagePriority) && !messageFound) {
-                    // Found the first matching record - decrypt the message
+                    // Found the first matching record - build formatted record
+                    String timestamp = parts[0];
+                    String priority = parts[1];
                     String encryptedMessage = parts[2];
-                    consumedMessage = RsaEncryptor.decryptMessageAsString(encryptedMessage, privateKey);
+                    String decryptedMessage = RsaEncryptor.decryptMessageAsString(encryptedMessage, privateKey);
+                    
+                    // Build the record using StringBuilder logic like readEncryptedMessagesFromFile
+                    consumedRecord.append("Timestamp: ").append(timestamp).append(", ");
+                    consumedRecord.append("Priority: ").append(priority).append(", ");
+                    consumedRecord.append("Decrypted Message: ").append(decryptedMessage);
+                    
                     messageFound = true;
                     // Don't add this line to the list (effectively deleting it)
                 } else {
@@ -92,6 +100,7 @@ public class Utilities
             }
         }
         
-        return consumedMessage;
+        // Return the formatted record or null if no message was found
+        return messageFound ? consumedRecord.toString() : null;
     }
 }
