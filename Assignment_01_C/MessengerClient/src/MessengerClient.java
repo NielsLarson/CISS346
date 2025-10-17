@@ -23,22 +23,23 @@ public class MessengerClient
 
         try 
         {
-            
+            System.out.println("Connecting to server...");
+            Socket socket = new Socket(inetAddress, port);  
 
+            System.out.println("Sending packet to remote server...");
+            OutputStream outputStream = socket.getOutputStream();
+            PrintWriter writer = new PrintWriter(outputStream, true);
+            writer.println(messageType);
+            writer.println(priority);
+            writer.println(encryptedMessage);
 
+            System.out.println("Waiting for server response...");
+            InputStream inputStream = socket.getInputStream();
+            BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream));
+            serverResponse = reader.readLine();
 
-
-
-
-
-
-
-
-
-
-
-
-        } 
+            socket.close();
+        }
         catch (Exception ex)
         {
             String message = ex.getMessage();
@@ -55,14 +56,21 @@ public class MessengerClient
 
         try 
         {
-            
+            System.out.println("Connecting to server...");
+            Socket socket = new Socket(inetAddress, port);
 
+            System.out.println("Sending packet to remote server...");
+            OutputStream outputStream = socket.getOutputStream();
+            PrintWriter writer = new PrintWriter(outputStream, true);
+            writer.println(messageType);
+            writer.println(priority);
 
+            System.out.println("Waiting for server response...");
+            InputStream inputStream = socket.getInputStream();
+            BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream));
+            serverResponse = reader.readLine();
 
-
-
-
-
+            socket.close();
         } 
         catch (Exception ex)
         {
@@ -70,7 +78,7 @@ public class MessengerClient
 
             System.out.println(message);
         }
-       
+
         return serverResponse;
     }
 }
