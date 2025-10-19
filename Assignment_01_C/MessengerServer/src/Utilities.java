@@ -3,10 +3,6 @@
  * Date: 10/18/2025
  * Description: Assignment 01 Part C
  */
-
-
-
-
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -21,7 +17,7 @@ public class Utilities
 {
     static String getDateTimeStamp() 
 	{
-        SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd_HH-mm-ss");
+        SimpleDateFormat formatter = new SimpleDateFormat("yyyy.MM.dd.HH.mm.ss.a");
         Date date = new Date(); 
         return formatter.format(date);
 	}
@@ -31,9 +27,10 @@ public class Utilities
         FileWriter fileWriter = new FileWriter(filename, true);
         PrintWriter printWriter = new PrintWriter(fileWriter);
         String timestamp = getDateTimeStamp();
+        // Write three lines: timestamp, priority, message
         printWriter.println(timestamp);
-        printWriter.println(priority + ":" + encryptedMessage);
-        printWriter.println(""); // Third line (empty) to match the 3-line removal logic
+        printWriter.println(priority);
+        printWriter.println(encryptedMessage);
         printWriter.close();
         fileWriter.close();
     }
@@ -46,10 +43,11 @@ public class Utilities
             return null;
         }
         
-        String[] lines = new String[100]; // Initial capacity
+        String[] lines = new String[100];
         int lineCount = 0;
         BufferedReader reader = new BufferedReader(new FileReader(inputFile));
         String line;
+        // Read all lines into the array
         while ((line = reader.readLine()) != null)
         {
             if (lineCount >= lines.length) {
@@ -67,16 +65,18 @@ public class Utilities
         String encryptedMessage = null;
         boolean messageFound = false;
 
+        // Each message consists of 3 lines: timestamp, priority, message
         for (int i = 0; i < lineCount; i++)
         {
+            // Check if the current line is a priority line
             if (i + 2 < lineCount)
             {
                 String priorityLine = lines[i + 1];
-                if (priorityLine.startsWith(messagePriority + ":"))
+                if (priorityLine.equals(messagePriority))
                 {
-                    encryptedMessage = priorityLine.substring((messagePriority + ":").length());
+                    encryptedMessage = lines[i + 2]; // Message is on the third line
                     messageFound = true;
-                    // Shift remaining lines to remove the 3 lines (timestamp, priority, message)
+                    // Remove the consumed message (3 lines)
                     for (int j = i; j < lineCount - 3; j++) {
                         lines[j] = lines[j + 3];
                     }
@@ -90,6 +90,7 @@ public class Utilities
         {
             FileOutputStream outputStream = new FileOutputStream(inputFile, false);
             PrintWriter writer = new PrintWriter(outputStream);
+            // Write back remaining lines
             for (int i = 0; i < lineCount; i++)
             {
                 writer.println(lines[i]);
