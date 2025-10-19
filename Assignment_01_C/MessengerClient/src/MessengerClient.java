@@ -28,16 +28,17 @@ public class MessengerClient
 
         try 
         {
+            // Establish connection to the server
             System.out.println("Connecting to server...");
             Socket socket = new Socket(inetAddress, port);  
-
+            // Send message to server
             System.out.println("Sending packet to remote server...");
             OutputStream outputStream = socket.getOutputStream();
             PrintWriter writer = new PrintWriter(outputStream, true);
             writer.println(messageType);
             writer.println(priority);
             writer.println(encryptedMessage);
-
+            // Receive response from server
             System.out.println("Waiting for server response...");
             InputStream inputStream = socket.getInputStream();
             BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream));
@@ -61,15 +62,16 @@ public class MessengerClient
 
         try 
         {
+            // Establish connection to the server
             System.out.println("Connecting to server...");
             Socket socket = new Socket(inetAddress, port);
-
+            // Send message to server
             System.out.println("Sending packet to remote server...");
             OutputStream outputStream = socket.getOutputStream();
             PrintWriter writer = new PrintWriter(outputStream, true);
             writer.println(messageType);
             writer.println(priority);
-
+            // Receive response from server
             System.out.println("Waiting for server response...");
             InputStream inputStream = socket.getInputStream();
             BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream));
