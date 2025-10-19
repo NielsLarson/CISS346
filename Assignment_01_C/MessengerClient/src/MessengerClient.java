@@ -1,3 +1,8 @@
+/*
+ * Name: Niels Larson and Ella Moshay
+ * Date: 10/18/2025
+ * Description: Assignment 01 Part C
+ */
 import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
