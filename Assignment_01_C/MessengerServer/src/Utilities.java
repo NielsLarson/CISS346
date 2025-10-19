@@ -1,3 +1,12 @@
+/*
+ * Name: Ella Moshay and Niels Larson
+ * Date: 10/18/2025
+ * Description: Assignment 01 Part C
+ */
+
+
+
+
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -13,7 +22,7 @@ public class Utilities
     static String getDateTimeStamp() 
 	{
         SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd_HH-mm-ss");
-        Date date = new Date();
+        Date date = new Date(); 
         return formatter.format(date);
 	}
 
