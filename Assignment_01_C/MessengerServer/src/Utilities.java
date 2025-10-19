@@ -22,7 +22,9 @@ public class Utilities
         FileWriter fileWriter = new FileWriter(filename, true);
         PrintWriter printWriter = new PrintWriter(fileWriter);
         String timestamp = getDateTimeStamp();
-        printWriter.println(timestamp + " " + priority + ":" + encryptedMessage);
+        printWriter.println(timestamp);
+        printWriter.println(priority + ":" + encryptedMessage);
+        printWriter.println(""); // Third line (empty) to match the 3-line removal logic
         printWriter.close();
         fileWriter.close();
     }
