@@ -1,5 +1,5 @@
 /*
- * Name: Ella Moshay
+ * Name: Ella Moshay and Niels Larson
  * Date: 10/25/2025
  * Description: Assignment 02 Part A
  */
@@ -96,3 +96,4 @@ public class DigitalSignaturePackage
 		return digitalSignaturePackageComponents; 
 	} 
 }
+
