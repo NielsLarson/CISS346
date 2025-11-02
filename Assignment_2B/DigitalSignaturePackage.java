@@ -1,7 +1,7 @@
 /*
  * Name: Ella Moshay and Niels Larson
- * Date: 10/25/2025
- * Description: Assignment 02 Part A
+ * Date: 11/1/2025
+ * Description: Assignment 02 Part B
  */
 
 import java.security.PublicKey;
