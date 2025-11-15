@@ -64,7 +64,13 @@ public class Server
 
                 String encryptedSecretKeyAsBase64String = bufferedReader.readLine();
 
-                //TODO
+                // RSA decryption of the AES secret key
+                PrivateKey privateKey = RsaEncryptor.readPrivateKeyFromFile(privateKeyFilename);
+
+                byte[] encryptedKeyBytes = java.util.Base64.getDecoder().decode(encryptedSecretKeyAsBase64String);
+                byte[] decryptedKeyBytes = RsaEncryptor.decryptMessageAsBytes(encryptedKeyBytes, privateKey);
+
+                secretKey = AesEncryptor.generateSecretKeyFromByteArray(decryptedKeyBytes);
 
                 printWriter.println("Message type received: " + SECRET_KEY_EXCHANGE_STRING);
             }
@@ -76,7 +82,12 @@ public class Server
                 String priority = bufferedReader.readLine();
                 String encryptedMessage = bufferedReader.readLine();
 
-                //TODO
+                // AES encryption of the message
+                Utilities.writeEncryptedMessageToFile(priority, encryptedMessage, encryptedMessagesTextFilename);
+
+                String decryptedMessage = AesEncryptor.decrypt(encryptedMessage, secretKey);
+
+                Utilities.writeDecryptedMessageToFile(decryptedMessage, decryptedMessagesTextFilename);
 
                 printWriter.println("Message type received: " + PRODUCE_MESSAGE_STRING);
             }

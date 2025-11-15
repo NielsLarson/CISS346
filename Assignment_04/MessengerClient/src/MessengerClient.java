@@ -82,10 +82,16 @@ public class MessengerClient
             Socket socket = new Socket(inetAddress, port);
 
             System.out.println("Sending packet to remote server...");
-            //TODO
+            OutputStream outputStream = socket.getOutputStream();
+            PrintWriter printWriter = new PrintWriter(outputStream, true);
+            printWriter.println(packet);
 
             System.out.println("Reading response from remote server...");
-            //TODO
+            InputStream inputStream = socket.getInputStream();
+            InputStreamReader inputStreamReader = new InputStreamReader(inputStream);
+            BufferedReader bufferedReader = new BufferedReader(inputStreamReader);
+
+            serverResponse = getServerResponse(bufferedReader);
 
             socket.close();
         } 
@@ -119,10 +125,16 @@ public class MessengerClient
             Socket socket = new Socket(address, port);
 
             System.out.println("Sending packet to remote server...");
-            //TODO
+            OutputStream outputStream = socket.getOutputStream();
+            PrintWriter printWriter = new PrintWriter(outputStream, true);
+            printWriter.println(packet);
 
             System.out.println("Reading response from remote server...");
-            //TODO
+            InputStream inputStream = socket.getInputStream();
+            InputStreamReader inputStreamReader = new InputStreamReader(inputStream);
+            BufferedReader bufferedReader = new BufferedReader(inputStreamReader);
+
+            serverResponse = getServerResponse(bufferedReader);
 
             socket.close();
         } 
