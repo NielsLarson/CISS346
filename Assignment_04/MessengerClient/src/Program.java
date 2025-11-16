@@ -25,6 +25,8 @@ public class Program
             String publicKeyFilename = "public.key";
             String secretKeyFilename = "secret.key";
 
+            AesEncryptor.generateSecretKey(secretKeyFilename);
+
             //Read secret key from file
             SecretKey secretKey = AesEncryptor.readSecretKeyFromFile(secretKeyFilename);
 

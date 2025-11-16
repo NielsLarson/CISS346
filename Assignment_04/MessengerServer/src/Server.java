@@ -22,11 +22,14 @@ public class Server
     static final String CONSUME_MESSAGE = "1";
     static final String SECRET_KEY_EXCHANGE = "2";
 
+    static final String publicKeyFilename = "public.key";
     static final String privateKeyFilename = "private.key";
     static final String encryptedMessagesTextFilename = "EncryptedMessages.txt";
     static final String decryptedMessagesTextFilename = "DecryptedMessages.txt";
 
     static SecretKey secretKey = null;
+
+    
 
     public static void start(int port) throws Exception
     {
@@ -36,6 +39,9 @@ public class Server
 
         ServerSocket serverSocket = new ServerSocket(port, 0, InetAddress.getLoopbackAddress());
         serverSocket.setReuseAddress(true);
+
+        RsaEncryptor.createPublicPrivateKeyPair(publicKeyFilename, privateKeyFilename);
+
        
         while(listenForConnections)
         {
