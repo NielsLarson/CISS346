@@ -1,9 +1,16 @@
+/*
+ * Name: Ella Moshay and Niels Larson
+ * Date: 11/16/2025
+ * Description: Assignment 04 - Client Program
+ */
 import javax.crypto.SecretKey;
 import java.net.InetAddress;
 import java.security.PrivateKey;
 import java.security.PublicKey;
 import java.util.Base64;
 import java.util.Scanner;
+import java.io.File;
+import java.util.Base64;
 
 public class Program 
 {
@@ -22,23 +29,16 @@ public class Program
             InetAddress inetAddress = InetAddress.getLoopbackAddress();
             MessengerClient messengerClient = new MessengerClient(inetAddress, port);
 
-            String publicKeyFilename = "public.key";
+            //String publicKeyFilename = "public.key";
             String secretKeyFilename = "secret.key";
 
-            AesEncryptor.generateSecretKey(secretKeyFilename);
-
-            //Read secret key from file
             SecretKey secretKey = AesEncryptor.readSecretKeyFromFile(secretKeyFilename);
 
             byte[] secretKeyAsByteArray = secretKey.getEncoded();
 
-            //Read server's public key from file
-            PublicKey publicKey = RsaEncryptor.readPublicKeyFromFile(publicKeyFilename);
+            System.out.println("CLIENT AES key (Base64): " + Base64.getEncoder().encodeToString(secretKeyAsByteArray));
 
-            //Use server's public key to encrypt the secret key as string
-            String encryptedSecretKeyAsBase64String = RsaEncryptor.encryptMessageAsBase64String(secretKeyAsByteArray, publicKey);
-
-            String serverResponse = messengerClient.sendEncryptedSecretKey(SECRET_KEY_EXCHANGE_MESSAGE, encryptedSecretKeyAsBase64String);
+            String serverResponse = messengerClient.sendEncryptedSecretKey(SECRET_KEY_EXCHANGE_MESSAGE, Base64.getEncoder().encodeToString(secretKeyAsByteArray));
 
             System.out.print("Server response: " + serverResponse);
             System.out.println();

@@ -1,3 +1,8 @@
+/*
+ * Name: Ella Moshay and Niels Larson
+ * Date: 11/16/2025
+ * Description: Assignment 04 - Utilities
+ */
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -7,6 +12,7 @@ import java.io.PrintWriter;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.ArrayList;
+import java.util.List;
 
 public class Utilities 
 {
@@ -16,15 +22,11 @@ public class Utilities
         return sdf.format(new Date());
 	}
 
-    static void writeEncryptedMessageToFile(String priority, String encryptedMessage, String filename) throws Exception
+    public static void writeEncryptedMessageToFile(String priority, String encryptedMessage, String filename) throws Exception
     {
-        PrintWriter pw = new PrintWriter(new FileWriter(filename, true));
-
-        pw.println(getDateTimeStamp());
-        pw.println(priority);
-        pw.println(encryptedMessage);
-
-        pw.close();
+        FileWriter writer = new FileWriter(filename, true);
+        writer.write(priority + "," + encryptedMessage + System.lineSeparator());
+        writer.close();
     }
 
     static void writeDecryptedMessageToFile(String decryptedMessage, String filename) throws Exception
@@ -34,48 +36,34 @@ public class Utilities
         pw.close();
     }
 
-    static String consumeEncryptedMessageFromFile(String priority, String filename) throws Exception
+    public static String consumeEncryptedMessageFromFile(String priority, String filename) throws Exception
     {
-        File file = new File(filename);
+        List<String> lines = new ArrayList<>();
+        BufferedReader reader = new BufferedReader(new FileReader(filename));
 
-        if (!file.exists())
-            return "NO_PRIORITY_" + priority + "_MESSAGES";
-
-        BufferedReader br = new BufferedReader(new FileReader(file));
-
-        ArrayList<String> lines = new ArrayList<>();
-
+        String result = null;
         String line;
-        while ((line = br.readLine()) != null)
-            lines.add(line);
 
-        br.close();
-
-        // Records are in groups of 3 lines: timestamp, priority, encryptedMessage
-        for (int i = 0; i < lines.size(); i += 3)
+        while ((line = reader.readLine()) != null)
         {
-            String filePriority = lines.get(i + 1);
-
-            if (filePriority.equals(priority))
+            String[] parts = line.split(",", 2);
+            if (parts.length == 2 && parts[0].equals(priority) && result == null)
             {
-                String encryptedMessage = lines.get(i + 2);
-
-                // Remove this record
-                lines.remove(i);     // timestamp
-                lines.remove(i);     // priority
-                lines.remove(i);     // encrypted message
-
-                // Rewrite file without the consumed entry
-                PrintWriter pw = new PrintWriter(new FileWriter(filename));
-                for (String s : lines)
-                    pw.println(s);
-                pw.close();
-
-                return encryptedMessage;
+                result = parts[1];
+            }
+            else
+            {
+                lines.add(line);
             }
         }
+        reader.close();
 
-        return "NO_PRIORITY_" + priority + "_MESSAGES";
+        FileWriter writer = new FileWriter(filename, false);
+        for (String l : lines) writer.write(l + System.lineSeparator());
+        writer.close();
+
+        return result == null ? "" : result;
     }
+
 }
 

@@ -1,3 +1,8 @@
+/*
+ * Name: Ella Moshay and Niels Larson
+ * Date: 11/16/2025
+ * Description: Assignment 04 - Client
+ */
 import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -5,6 +10,8 @@ import java.io.OutputStream;
 import java.io.PrintWriter;
 import java.net.InetAddress;
 import java.net.Socket;
+import java.security.PublicKey;
+import java.util.Base64;
 
 public class MessengerClient
 {
@@ -17,44 +24,47 @@ public class MessengerClient
         this.port = port;
     }
 
-    public String sendEncryptedSecretKey(String messageType, String encryptedSecretKey)
+    private PublicKey readServerPublicKey(Socket socket) throws Exception
+    {
+        BufferedReader keyReader =
+                new BufferedReader(new InputStreamReader(socket.getInputStream()));
+
+        String publicKeyAsBase64 = keyReader.readLine();
+        byte[] keyBytes = Base64.getDecoder().decode(publicKeyAsBase64);
+
+        return RsaEncryptor.getPublicKeyFromBytes(keyBytes);
+    }
+
+    public String sendEncryptedSecretKey(String messageType, String rawSecretKeyBase64)
     {
         String serverResponse = null;
 
         try
         {
-            StringBuilder stringBuilder = new StringBuilder();
-
-            stringBuilder.append(messageType);
-            stringBuilder.append(System.lineSeparator());
-            stringBuilder.append(encryptedSecretKey);
-            stringBuilder.append(System.lineSeparator());
-
-            String packet = stringBuilder.toString();
-
-            System.out.println();
-            System.out.println("Connecting to server...");
             Socket socket = new Socket(inetAddress, port);
 
-            System.out.println("Sending packet to remote server...");
-            OutputStream outputStream = socket.getOutputStream();
-            PrintWriter printWriter = new PrintWriter(outputStream, true);
+            PublicKey serverPublicKey = readServerPublicKey(socket);
+
+            byte[] rawSecretKeyBytes = Base64.getDecoder().decode(rawSecretKeyBase64);
+
+            String encryptedSecretKey =
+                    RsaEncryptor.encryptMessageAsBase64String(rawSecretKeyBytes, serverPublicKey);
+
+            String packet = messageType + "\n" + encryptedSecretKey;
+
+            PrintWriter printWriter = new PrintWriter(socket.getOutputStream(), true);
             printWriter.println(packet);
 
-            System.out.println("Reading response from remote server...");
-            InputStream inputStream = socket.getInputStream();
-            InputStreamReader inputStreamReader = new InputStreamReader(inputStream);
-            BufferedReader bufferedReader = new BufferedReader(inputStreamReader);
+            BufferedReader reader =
+                    new BufferedReader(new InputStreamReader(socket.getInputStream()));
 
-            serverResponse = getServerResponse(bufferedReader);
+            serverResponse = getServerResponse(reader);
 
             socket.close();
         }
         catch (Exception ex)
         {
-            String message = ex.getMessage();
-
-            System.out.println(message);
+            System.out.println(ex.getMessage());
         }
 
         return serverResponse;
@@ -64,44 +74,29 @@ public class MessengerClient
     {
         String serverResponse = null;
 
-        try 
+        try
         {
-            StringBuilder stringBuilder = new StringBuilder();
-
-            stringBuilder.append(messageType);
-            stringBuilder.append(System.lineSeparator());
-            stringBuilder.append(priority);
-            stringBuilder.append(System.lineSeparator());
-            stringBuilder.append(encryptedMessage);
-            stringBuilder.append(System.lineSeparator());
-
-            String packet = stringBuilder.toString();
-
-            System.out.println();
-            System.out.println("Connecting to server...");
             Socket socket = new Socket(inetAddress, port);
 
-            System.out.println("Sending packet to remote server...");
-            OutputStream outputStream = socket.getOutputStream();
-            PrintWriter printWriter = new PrintWriter(outputStream, true);
+            readServerPublicKey(socket);
+
+            String packet = messageType + "\n" + priority + "\n" + encryptedMessage;
+
+            PrintWriter printWriter = new PrintWriter(socket.getOutputStream(), true);
             printWriter.println(packet);
 
-            System.out.println("Reading response from remote server...");
-            InputStream inputStream = socket.getInputStream();
-            InputStreamReader inputStreamReader = new InputStreamReader(inputStream);
-            BufferedReader bufferedReader = new BufferedReader(inputStreamReader);
+            BufferedReader reader =
+                    new BufferedReader(new InputStreamReader(socket.getInputStream()));
 
-            serverResponse = getServerResponse(bufferedReader);
+            serverResponse = getServerResponse(reader);
 
             socket.close();
-        } 
+        }
         catch (Exception ex)
         {
-            String message = ex.getMessage();
-
-            System.out.println(message);
+            System.out.println(ex.getMessage());
         }
-       
+
         return serverResponse;
     }
 
@@ -109,46 +104,33 @@ public class MessengerClient
     {
         String serverResponse = null;
 
-        try 
+        try
         {
-            StringBuilder stringBuilder = new StringBuilder();
+            Socket socket = new Socket(inetAddress, port);
 
-            stringBuilder.append(messageType);
-            stringBuilder.append(System.lineSeparator());
-            stringBuilder.append(priority);
-            stringBuilder.append(System.lineSeparator());
+            readServerPublicKey(socket);
 
-            String packet = stringBuilder.toString();
+            String packet = messageType + "\n" + priority;
 
-            System.out.println("Connecting to server...");
-            String address = inetAddress.getHostAddress();
-            Socket socket = new Socket(address, port);
-
-            System.out.println("Sending packet to remote server...");
-            OutputStream outputStream = socket.getOutputStream();
-            PrintWriter printWriter = new PrintWriter(outputStream, true);
+            PrintWriter printWriter = new PrintWriter(socket.getOutputStream(), true);
             printWriter.println(packet);
 
-            System.out.println("Reading response from remote server...");
-            InputStream inputStream = socket.getInputStream();
-            InputStreamReader inputStreamReader = new InputStreamReader(inputStream);
-            BufferedReader bufferedReader = new BufferedReader(inputStreamReader);
+            BufferedReader reader =
+                    new BufferedReader(new InputStreamReader(socket.getInputStream()));
 
-            serverResponse = getServerResponse(bufferedReader);
+            serverResponse = getServerResponse(reader);
 
             socket.close();
-        } 
+        }
         catch (Exception ex)
         {
-            String message = ex.getMessage();
-
-            System.out.println(message);
+            System.out.println(ex.getMessage());
         }
-       
+
         return serverResponse;
     }
 
-    private static String getServerResponse(BufferedReader bufferedReader) throws Exception 
+    private static String getServerResponse(BufferedReader bufferedReader) throws Exception
     {
         StringBuilder stringBuilder = new StringBuilder();
 
@@ -157,12 +139,9 @@ public class MessengerClient
         while (fileline != null)
         {
             stringBuilder.append(fileline);
-
             fileline = bufferedReader.readLine();
         }
-        
-        String fileContent = stringBuilder.toString();
 
-        return fileContent;
+        return stringBuilder.toString();
     }
 }

@@ -1,3 +1,8 @@
+/*
+ * Name: Ella Moshay and Niels Larson
+ * Date: 11/16/2025
+ * Description: Assignment 04 - Server Program
+ */
 import java.net.ServerSocket;
 
 public class Program
